@@ -1,0 +1,698 @@
+# Java Maven Configuration and Profiles — Operations 98–119
+
+**Source export:** `Unified_Transport_Booking_-3.txt`<br>
+**Recorded date:** 18 December 2026, based on the terminal timestamps in the source exports.
+
+---
+
+Unified Transport Booking -3
+
+# Java Maven Practice – Operations 98–108
+
+## Project Details
+
+- **Project:** Unified Transport Booking Platform
+- **Service:** Bus Booking (Java)
+- **Project directory:** `~/unified-transport-booking/bus-booking-java`
+- **Build tool:** Apache Maven 3.9.12
+- **Compiler Plugin:** 3.13.0
+
+---
+
+# Section 1: Java Bytecode Verification
+
+## Operation 98 – Check Java Class File Version
+
+**Command:**
+
+```bash
+javap -verbose target/classes/com/transport/bus/BusService.class | grep "major version"
+```
+
+**Purpose:**
+
+Inspect the compiled Java class file to identify its bytecode version.
+
+**Actual output:**
+
+```text
+major version: 52
+```
+
+**Explanation:**
+
+Java class files use major version numbers to identify their bytecode compatibility.
+
+| Java Version | Major Version |
+|---|---:|
+| Java 8 | 52 |
+| Java 11 | 55 |
+| Java 17 | 61 |
+| Java 21 | 65 |
+
+**Conclusion:**
+
+Our application was generating Java 8-compatible bytecode, even when Maven was running on Java 11, 17, or 21.
+
+This happened because our `pom.xml` contained:
+
+```xml
+<maven.compiler.source>1.8</maven.compiler.source>
+<maven.compiler.target>1.8</maven.compiler.target>
+```
+
+---
+
+# Section 2: Backup Existing Maven Configuration
+
+## Operation 99 – Create a POM Backup
+
+**Command:**
+
+```bash
+cp pom.xml pom.xml.java8-backup
+```
+
+**Purpose:**
+
+Create a backup of the existing Maven configuration before making changes.
+
+**Result:**
+
+Command executed without errors.
+
+**Backup filename:**
+
+```text
+pom.xml.java8-backup
+```
+
+**Why is this important?**
+
+Before modifying configuration files, creating a backup allows us to restore the original working configuration if something goes wrong.
+
+## Operation 100 – Verify the POM Backup
+
+**Command:**
+
+```bash
+ls -l pom.xml*
+```
+
+**Actual output:**
+
+```text
+-rw-rw-r-- 1 ubuntu ubuntu 1182 Dec 18 04:07 pom.xml
+-rw-rw-r-- 1 ubuntu ubuntu 1182 Dec 18 08:53 pom.xml.java8-backup
+```
+
+**Result:**
+
+Both files were successfully verified.
+
+| File | Purpose |
+|---|---|
+| `pom.xml` | Original Maven configuration |
+| `pom.xml.java8-backup` | Backup configuration |
+
+---
+
+# Section 3: Java Environment Verification
+
+## Operation 101 – Check Default Java Runtime
+
+**Command:**
+
+```bash
+java -version
+```
+
+**Actual output:**
+
+```text
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (build 1.8.0_514-8u514-b01~us1-0ubuntu1~26.04.1-b01)
+OpenJDK 64-Bit Server VM (build 25.514-b01, mixed mode)
+```
+
+**Result:**
+
+The default Java runtime is Java 8.
+
+## Operation 102 – Check JAVA_HOME
+
+**Command:**
+
+```bash
+echo $JAVA_HOME
+```
+
+**Actual output:**
+
+```text
+/usr/lib/jvm/java-21-openjdk-amd64
+```
+
+**Result:**
+
+`JAVA_HOME` points to Java 21.
+
+**Important concept:**
+
+The default Java runtime and `JAVA_HOME` can point to different Java installations.
+
+## Operation 103 – Verify Maven Java Runtime
+
+**Command:**
+
+```bash
+mvn -version
+```
+
+**Actual output:**
+
+```text
+Apache Maven 3.9.12
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu
+runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-1021-aws", arch: "amd64"
+```
+
+**Result:**
+
+Maven is running using Java 21.
+
+**Important concept:**
+
+Maven generally uses the JDK specified by `JAVA_HOME`.
+
+## Operation 104 – Check Default Java Compiler
+
+**Command:**
+
+```bash
+javac -version
+```
+
+**Actual output:**
+
+```text
+javac 1.8.0_514
+```
+
+**Result:**
+
+The default Java compiler is Java 8.
+
+This confirms that the system's default Java compiler is different from the Java version used by Maven.
+
+## Operation 105 – Verify Java 21 Compiler Directly
+
+**Command:**
+
+```bash
+$JAVA_HOME/bin/javac -version
+```
+
+**Actual output:**
+
+```text
+javac 21.0.13.1
+```
+
+**Result:**
+
+Successfully accessed the Java 21 compiler directly.
+
+**Important concept:**
+
+We can use a particular JDK's compiler through its absolute path without changing the system-wide Java alternatives.
+
+---
+
+# Section 4: Maven Compiler Configuration Inspection
+
+## Operation 106 – Inspect Maven Compiler Plugin
+
+**Command:**
+
+```bash
+grep -A 8 -B 2 "maven-compiler-plugin" pom.xml
+```
+
+**Actual output:**
+
+```xml
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-compiler-plugin</artifactId>
+    <version>3.13.0</version>
+</plugin>
+```
+
+**Result:**
+
+Our project uses Maven Compiler Plugin version 3.13.0.
+
+**Important concepts:**
+
+- Maven Compiler Plugin compiles Java source code.
+- `source` specifies the Java language level.
+- `target` specifies the generated bytecode level.
+- `release` controls the language level, bytecode level, and available Java platform APIs.
+
+For modern JDKs, `release` is generally preferable to separate `source` and `target` settings.
+
+## Operation 107 – Check Existing Maven Profiles
+
+**Command:**
+
+```bash
+grep -n "<profiles>" pom.xml
+```
+
+**Actual result:**
+
+No output.
+
+**Explanation:**
+
+Our existing `pom.xml` does not contain a `<profiles>` section.
+
+We will introduce Maven profiles to manage different Java target versions.
+
+## Operation 108 – Inspect Existing Maven Properties
+
+**Command:**
+
+```bash
+grep -n -A 6 "<properties>" pom.xml
+```
+
+**Actual output:**
+
+```xml
+12:    <properties>
+13:        <maven.compiler.source>1.8</maven.compiler.source>
+14:        <maven.compiler.target>1.8</maven.compiler.target>
+15:        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+16:        <junit.version>4.13.2</junit.version>
+17:    </properties>
+```
+
+**Result:**
+
+We identified the existing Java compiler configuration.
+
+Current settings:
+
+| Property | Value |
+|---|---|
+| Java source | 1.8 |
+| Java target | 1.8 |
+| Source encoding | UTF-8 |
+| JUnit version | 4.13.2 |
+
+These settings were identified before modifying the POM.
+
+---
+
+# Section 5: Java Environment Summary
+
+After Operations 101–105, our environment looks like this:
+
+| Component | Version |
+|---|---|
+| Default Java runtime | Java 8 |
+| Default Java compiler | Java 8 |
+| JAVA_HOME | Java 21 |
+| Maven runtime | Java 21 |
+| JAVA_HOME compiler | Java 21 |
+
+### Important Linux Commands
+
+| Command | Purpose |
+|---|---|
+| `java -version` | Check default Java runtime |
+| `javac -version` | Check default Java compiler |
+| `echo $JAVA_HOME` | Check JAVA_HOME |
+| `mvn -version` | Check Maven runtime |
+| `$JAVA_HOME/bin/javac -version` | Check compiler at JAVA_HOME |
+| `ls -l pom.xml*` | Verify POM and backup |
+| `javap -verbose` | Inspect compiled class information |
+
+---
+
+# Section 6: Learning Progress and Next Stage
+
+By completing Operations 98–108, we learned:
+
+1. How to inspect Java bytecode versions.
+2. How to back up Maven configuration files.
+3. How Linux selects the default Java runtime.
+4. How `JAVA_HOME` influences Maven.
+5. How to use multiple JDK installations.
+6. How to invoke a specific Java compiler directly.
+7. How to inspect Maven Compiler Plugin configuration.
+8. How to identify existing Maven profiles and properties.
+
+## Next Objective: Maven Build Profiles
+
+We are preparing four Maven profiles:
+
+| Profile | Target Java Version | Expected Major Version |
+|---|---:|---:|
+| java8 | Java 8 | 52 |
+| java11 | Java 11 | 55 |
+| java17 | Java 17 | 61 |
+| java21 | Java 21 | 65 |
+
+### Planned Configuration
+
+- Java 8: Use `maven.compiler.source` and `maven.compiler.target`.
+- Java 11: Use `maven.compiler.release`.
+- Java 17: Use `maven.compiler.release`.
+- Java 21: Use `maven.compiler.release`.
+
+**Important:** The `release` option requires JDK 9 or later. Our Java 8 profile will use source/target settings.
+
+### Final Learning Goal
+
+Build the same Java application using four different Java target versions without duplicating the source code.
+
+We will verify each build using:
+
+```bash
+javap -verbose target/classes/com/transport/bus/BusService.class | grep "major version"
+```
+
+This will allow us to confirm whether Maven generated the expected bytecode version.
+
+# Java Maven Profiles – Operations 109–119
+
+## Project Information
+
+**Project:** Unified Transport Booking Platform<br>
+**Service:** Bus Booking – Java<br>
+**Project directory:**
+```bash
+/home/ubuntu/unified-transport-booking/bus-booking-java
+```
+
+**Build tool:** Apache Maven 3.9.12<br>
+**Maven Compiler Plugin:** 3.13.0<br>
+**JUnit:** 4.13.2
+
+## Section 1: Configure Maven Profiles
+
+### Operation 109 – Modify pom.xml and Create Maven Profiles
+
+**Objective:**
+
+Configure one Maven project to generate Java bytecode for four different Java versions without duplicating source code.
+
+Before editing, we created a backup of the original POM.
+
+Backup:
+```bash
+pom.xml.java8-backup
+```
+
+We removed the original compiler properties from the main `<properties>` section:
+
+```xml
+<maven.compiler.source>1.8</maven.compiler.source>
+<maven.compiler.target>1.8</maven.compiler.target>
+```
+
+We then created four Maven profiles.
+
+**Java 8 profile:**
+```xml
+<profile>
+    <id>java8</id>
+    <activation>
+        <activeByDefault>true</activeByDefault>
+    </activation>
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+</profile>
+```
+
+**Java 11 profile:**
+```xml
+<profile>
+    <id>java11</id>
+    <properties>
+        <maven.compiler.release>11</maven.compiler.release>
+    </properties>
+</profile>
+```
+
+**Java 17 profile:**
+```xml
+<profile>
+    <id>java17</id>
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+    </properties>
+</profile>
+```
+
+**Java 21 profile:**
+```xml
+<profile>
+    <id>java21</id>
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+    </properties>
+</profile>
+```
+
+**What we learned:**
+
+- Maven profiles allow multiple build configurations in one POM.
+- The `-P` option activates a specific profile.
+- `activeByDefault` activates Java 8 when no other profile is selected.
+- Java 8 uses source/target settings because Java 8 does not support `--release`.
+- Java 11, 17 and 21 use the `release` property.
+
+We saved the modified POM and exited Nano.
+
+## Section 2: Validate Maven Configuration
+
+### Operation 110 – Validate the Modified POM
+
+**Command:**
+```bash
+mvn validate
+```
+
+**Purpose:**
+
+Check whether Maven can read and validate the modified project configuration.
+
+**Actual result:**
+```text
+[INFO] Scanning for projects...
+[INFO] Building bus-booking 1.0.0
+
+[INFO] BUILD SUCCESS
+```
+
+**Conclusion:**
+
+The modified POM was accepted successfully.
+
+## Section 3: Java Environment Verification
+
+### Operation 111 – Set JAVA_HOME to Java 8
+
+**Command:**
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+```
+
+**Purpose:**
+
+Configure Maven to use Java 8.
+
+### Operation 112 – Verify JAVA_HOME
+
+**Command:**
+```bash
+echo $JAVA_HOME
+```
+
+**Actual result:**
+```text
+/usr/lib/jvm/java-8-openjdk-amd64
+```
+
+### Operation 113 – Verify Maven Runtime
+
+**Command:**
+```bash
+mvn -version
+```
+
+**Actual result:**
+```text
+Apache Maven 3.9.12
+Java version: 1.8.0_514
+```
+
+**Conclusion:**
+
+Maven successfully switched to Java 8.
+
+## Section 4: Test Java 8 Maven Profile
+
+### Operation 114 – Execute Java 8 Profile
+
+**Command:**
+```bash
+mvn -Pjava8 clean test
+```
+
+**Purpose:**
+
+- `-Pjava8`: Activates Java 8 profile.
+- `clean`: Removes previous build output.
+- `test`: Compiles source code and executes JUnit tests.
+
+**Actual compilation result:**
+```text
+Compiling 1 source file with javac [debug target 1.8]
+```
+
+**Actual test result:**
+```text
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+
+BUILD SUCCESS
+```
+
+All four JUnit tests passed.
+
+### Operation 115 – Verify Java 8 Bytecode
+
+**Command:**
+```bash
+javap -verbose target/classes/com/transport/bus/BusService.class | grep "major version"
+```
+
+**Actual result:**
+```text
+major version: 52
+```
+
+**Conclusion:**
+
+Java 8 profile generated Java 8-compatible bytecode.
+
+## Section 5: Switch to Java 11
+
+### Operation 116 – Set JAVA_HOME to Java 11
+
+**Command:**
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+```
+
+**Purpose:**
+
+Change the Maven runtime from Java 8 to Java 11.
+
+### Operation 117 – Verify JAVA_HOME
+
+**Command:**
+```bash
+echo $JAVA_HOME
+```
+
+**Actual result:**
+```text
+/usr/lib/jvm/java-11-openjdk-amd64
+```
+
+**Conclusion:**
+
+JAVA_HOME is now configured for Java 11.
+
+## Section 6: Pending Operations
+
+### Operation 118 – Verify Maven Runtime on Java 11
+
+**Status:** Pending
+
+**Command:**
+```bash
+mvn -version
+```
+
+**Expected result:**
+```text
+Apache Maven 3.9.12
+Java version: 11.0.33.1
+```
+
+**Purpose:**
+
+Confirm that Maven is running using Java 11.
+
+**Operation 119 status at this checkpoint:** Pending. The completed Java 11 profile test, actual test output, and bytecode verification are recorded in the [follow-on operations 119–123 note](2026-12-18-operations-119-123-jar-packaging.md).
+
+## Section 7: Java Bytecode Reference
+
+| Java Version | Major Version |
+|---|---:|
+| Java 8 | 52 |
+| Java 11 | 55 |
+| Java 17 | 61 |
+| Java 21 | 65 |
+
+## Section 8: Learning Summary
+
+Through Operations 109–117, we learned:
+
+1. How to create a backup of an existing POM.
+2. How to configure Maven profiles.
+3. How to activate a profile using `-P`.
+4. How to configure Java 8 using source and target.
+5. How to configure Java 11, 17 and 21 using release.
+6. How to validate a Maven configuration.
+7. How to switch Maven between installed JDK versions using JAVA_HOME.
+8. How to verify the actual bytecode version using `javap`.
+9. How to run JUnit tests under a selected Maven profile.
+
+### Important Technical Distinction
+
+There are two separate Java version settings:
+
+**Maven runtime version:**
+Determined by the Java installation used to launch Maven, generally selected through JAVA_HOME.
+
+**Application target version:**
+Determined by the Maven compiler configuration, such as source/target or release.
+
+Changing JAVA_HOME does not automatically change the application's target bytecode version.
+
+### Progress Tracker
+
+| Operations | Topic | Status |
+|---|---|---|
+| 109 | Create four Maven profiles | Completed |
+| 110 | Validate POM | Completed |
+| 111–113 | Configure and verify Java 8 | Completed |
+| 114 | Java 8 profile testing | Completed |
+| 115 | Java 8 bytecode verification | Completed |
+| 116–117 | Configure Java 11 | Completed |
+| 118 | Verify Maven Java 11 runtime | Pending |
+| 119 | Test Java 11 profile | Pending |
+
+**Next activity:** Continue with Operation 118.

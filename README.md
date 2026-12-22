@@ -6,6 +6,10 @@ Project implementation notes and DevOps learning history for the Unified Transpo
 
 ## Project notes
 
+- [2026-12-18 — Operations 12–69: Java setup and project foundation](notes/2026/2026-12-18-operations-012-069-java-setup.md)
+- [2026-12-18 — Operations 70–97: Maven builds and Java runtime testing](notes/2026/2026-12-18-operations-070-097-maven-builds.md)
+- [2026-12-18 — Operations 98–119: Maven profiles and Java compatibility](notes/2026/2026-12-18-operations-098-119-java-profiles.md)
+- [2026-12-18 — Operations 119–123: Profile validation and JAR packaging](notes/2026/2026-12-18-operations-119-123-jar-packaging.md)
 - [2026-12-22 — Notes repository setup](notes/2026/2026-12-22-notes-repository-setup.md)
 
 Notes are stored as dated Markdown documents under `notes/YYYY/`, ordered chronologically. When new conversation notes are added, update this index with a link to the new document. Preserve prior notes, avoid duplicates, and remove or redact passwords, AWS credentials, SSH keys, and other sensitive information before publishing. The repository has one main README at its root; project notes live under `notes/`.
