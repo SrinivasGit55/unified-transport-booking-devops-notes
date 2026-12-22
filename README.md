@@ -17,6 +17,10 @@ Project implementation notes and DevOps learning history for the Unified Transpo
 - [2026-12-19 — Source control, file transfer, and EC2 clone](notes/2026/2026-12-19-source-control-file-transfer-ec2-clone.md)
 - [2026-12-19 — EC2 backend setup and unit-test troubleshooting](notes/2026/2026-12-19-ec2-backend-build-and-test.md)
 - [2026-12-19 — API validation, storage expansion, and MySQL setup](notes/2026/2026-12-19-api-storage-mysql-setup.md)
+- [2026-12-19 — Java/MySQL persistence and Python/PostgreSQL integration](notes/2026/2026-12-19-java-mysql-and-python-postgresql.md)
+- [2026-12-19 — NGINX installation and API gateway troubleshooting](notes/2026/2026-12-19-nginx-gateway-setup.md)
+- [2026-12-20 — EC2 restart and backend recovery](notes/2026/2026-12-20-ec2-restart-backend-recovery.md)
+- [2026-12-20 — systemd services for Java and Python backends](notes/2026/2026-12-20-systemd-backend-services.md)
 - [2026-12-22 — Notes repository setup](notes/2026/2026-12-22-notes-repository-setup.md)
 
 Notes are stored as dated Markdown documents under `notes/YYYY/`, ordered chronologically. When new conversation notes are added, update this index with a link to the new document. Preserve prior notes, avoid duplicates, and remove or redact passwords, AWS credentials, SSH keys, and other sensitive information before publishing. The repository has one main README at its root; project notes live under `notes/`.
