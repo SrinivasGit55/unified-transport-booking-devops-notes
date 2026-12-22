@@ -13,6 +13,10 @@ Project implementation notes and DevOps learning history for the Unified Transpo
 - [2026-12-18 — Operations 124–129: Java application entry point and executable JAR](notes/2026/2026-12-18-operations-124-129-executable-jar.md)
 - [Operations 130–135: Java 21 Fat JAR and Python project inspection](notes/2026/operations-130-135-java-fat-jar-python-inspection.md)
 - [2026-12-19 — Operations 136–169: Python environment, booking service, and pytest setup](notes/2026/2026-12-19-operations-136-169-python-tests.md)
+- [2026-12-19 — Operations 170–197: Python 3.12/3.13 compatibility testing](notes/2026/2026-12-19-operations-170-197-python-compatibility.md)
+- [2026-12-19 — Source control, file transfer, and EC2 clone](notes/2026/2026-12-19-source-control-file-transfer-ec2-clone.md)
+- [2026-12-19 — EC2 backend setup and unit-test troubleshooting](notes/2026/2026-12-19-ec2-backend-build-and-test.md)
+- [2026-12-19 — API validation, storage expansion, and MySQL setup](notes/2026/2026-12-19-api-storage-mysql-setup.md)
 - [2026-12-22 — Notes repository setup](notes/2026/2026-12-22-notes-repository-setup.md)
 
 Notes are stored as dated Markdown documents under `notes/YYYY/`, ordered chronologically. When new conversation notes are added, update this index with a link to the new document. Preserve prior notes, avoid duplicates, and remove or redact passwords, AWS credentials, SSH keys, and other sensitive information before publishing. The repository has one main README at its root; project notes live under `notes/`.
